@@ -24,6 +24,8 @@ export interface Stage {
   zoom(factor: number): void;
   /** 45° 단위로 돌려요 */
   turn(steps: number): void;
+  /** 끌어서 돌리기(라디안) */
+  rotate(radians: number): void;
   drawCalls(): number;
   start(update: (dt: number) => void): void;
 }
@@ -81,6 +83,8 @@ export function createStage(
     camera.updateProjectionMatrix();
   }
   window.addEventListener('resize', resize);
+  // 휴대폰은 주소창이 접히거나 화면을 돌릴 때 캔버스 크기만 바뀌기도 해요
+  new ResizeObserver(resize).observe(canvas);
   resize();
 
   const timer = new THREE.Timer();
@@ -115,6 +119,9 @@ export function createStage(
     },
     turn(steps) {
       yawGoal += (steps * Math.PI) / 4;
+    },
+    rotate(radians) {
+      yawGoal += radians;
     },
     drawCalls: () => renderer.info.render.calls,
     start(update) {

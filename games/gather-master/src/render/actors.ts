@@ -68,6 +68,10 @@ export function createActors(scene: THREE.Scene, map: MapDef): ActorsView {
       root.add(plot, consign);
       heights[spot.id] = 1.3;
     }
+    // 납작한 바닥 표시나 책상 다리 사이를 눌러도 잡히게 보이지 않는 상자를 겹쳐요
+    const hit = block(1.6, 1.1, 1.5, 0, 0.55);
+    hit.visible = false;
+    root.add(hit);
     spots.set(spot.id, root);
     scene.add(root);
   }

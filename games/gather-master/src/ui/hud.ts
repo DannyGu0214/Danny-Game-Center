@@ -104,6 +104,7 @@ export function createHud(world: World, send: (intent: Intent) => void, onSleep:
   const floats = el('#floats');
   const hint = el('#hint');
   const debugRows = el('#debug-rows');
+  const debugBox = el<HTMLDetailsElement>('#debug');
   const reset = el<HTMLButtonElement>('#btn-reset');
   let open: PanelId | null = null;
   let toastTimer = 0;
@@ -136,6 +137,9 @@ export function createHud(world: World, send: (intent: Intent) => void, onSleep:
     resetTimer = window.setTimeout(() => { delete reset.dataset.armed; reset.textContent = '처음부터 다시'; }, 4000);
   });
 
+  // 좁은 화면에서 겹치지 않게 기록과 패널은 하나만 열어요
+  debugBox.addEventListener('toggle', () => { if (debugBox.open) close(); });
+
   function close(): void {
     open = null;
     panel.hidden = true;
@@ -160,6 +164,7 @@ export function createHud(world: World, send: (intent: Intent) => void, onSleep:
     openPanel(id) {
       open = id;
       panel.hidden = false;
+      debugBox.open = false;
     },
     closePanel: close,
     toast(message) {
@@ -181,7 +186,7 @@ export function createHud(world: World, send: (intent: Intent) => void, onSleep:
       write(coins, `🪙 ${state.coins}코인`);
       const total = (world.clock.morningHour * 60 + Math.floor(state.gameMinutes)) % 1440;
       write(clock, `${Math.floor(state.gameMinutes / 1440) + 1}일차 ${String(Math.floor(total / 60)).padStart(2, '0')}:${String(Math.floor(total / 10) * 10 % 60).padStart(2, '0')}`);
-      write(skills, SKILLS.filter((s) => s !== 'farming').map((id) => {
+      write(skills, SKILLS.map((id) => {
         const s = state.skills[id];
         const max = s.level >= MAX_LEVEL_PROTOTYPE;
         const need = xpToNext(s.level);

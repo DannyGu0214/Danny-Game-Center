@@ -198,9 +198,14 @@ function start(): void {
   createInput({
     canvas, camera: stage.camera, grid: world.map.grid,
     targets: [...nodes.picks, ...actors.picks], terrain,
-    onTap, onZoom: stage.zoom, onTurn: stage.turn,
+    onTap, onZoom: stage.zoom, onTurn: stage.turn, onRotate: stage.rotate,
     onEscape: () => hud.closePanel(),
   });
+
+  // 화면 밖 시설도 한 번에 가요. 그 시설을 직접 누른 것과 똑같이 처리해요
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-goto]')) {
+    button.addEventListener('click', () => onTap({ kind: 'spot', id: button.dataset.goto as StationSpawn['id'] }));
+  }
 
   const labels = element('#labels');
   const spotLabels = world.map.spots.map((spot) => {
@@ -240,7 +245,7 @@ function start(): void {
       ['첫 캐기', first(t.firstGather)], ['첫 레벨업', first(t.firstLevelUp)], ['첫 제작', first(t.firstCraft)],
       ['첫 판매', first(t.firstSale)], ['첫 도구', first(t.firstTool)],
       ['분당 코인', rate(t.coinsByChannel.shop + t.coinsByChannel.box)],
-      ...SKILLS.filter((s) => s !== 'farming').map((s): [string, string] => [`분당 XP ${SKILL_NAMES[s]}`, rate(t.xpBySkill[s])]),
+      ...SKILLS.map((s): [string, string] => [`분당 XP ${SKILL_NAMES[s]}`, rate(t.xpBySkill[s])]),
       ['판 개수 상점 / 판매함', `${t.salesByChannel.shop} / ${t.salesByChannel.box}`],
       ['draw call / fps', `${stage.drawCalls()} / ${fps.toFixed(0)}`],
     ]);

@@ -77,7 +77,7 @@ export function createNodes(scene: THREE.Scene, map: MapDef): NodesView {
     const { full, empty, height } = shapes(spawn.kind);
     // 작은 것도 손가락으로 누르기 쉽게 보이지 않는 상자를 겹쳐요
     const tall = Math.max(0.6, height);
-    const hit = part(new THREE.BoxGeometry(1.4, tall, 1.4), hole, 0, tall / 2, 0);
+    const hit = part(new THREE.BoxGeometry(1.5, tall, 1.5), hole, 0, tall / 2, 0);
     hit.visible = false;
     root.add(full, empty, hit);
     root.userData.node = spawn.id;
