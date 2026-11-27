@@ -1,0 +1,70 @@
+{
+  "idle": {
+    "fps": 25,
+    "calls": 112,
+    "triangles": 22448,
+    "geometries": 63,
+    "textures": 4,
+    "materials": 29,
+    "pixelRatio": 2,
+    "width": 390,
+    "height": 844,
+    "heroAction": "idle",
+    "critterMode": "follow",
+    "arrived": true,
+    "impacts": 0,
+    "azimuth": 0
+  },
+  "walk": {
+    "fps": 16,
+    "calls": 112,
+    "triangles": 22448,
+    "geometries": 63,
+    "textures": 4,
+    "materials": 29,
+    "pixelRatio": 2,
+    "width": 390,
+    "height": 844,
+    "heroAction": "walk",
+    "critterMode": "follow",
+    "arrived": false,
+    "impacts": 0,
+    "azimuth": 0
+  },
+  "chop": {
+    "fps": 20,
+    "calls": 116,
+    "triangles": 22520,
+    "geometries": 65,
+    "textures": 4,
+    "materials": 29,
+    "pixelRatio": 2,
+    "width": 390,
+    "height": 844,
+    "heroAction": "chop",
+    "critterMode": "follow",
+    "arrived": true,
+    "impacts": 2,
+    "azimuth": 0
+  },
+  "mine": {
+    "fps": 21,
+    "calls": 116,
+    "triangles": 22616,
+    "geometries": 67,
+    "textures": 4,
+    "materials": 29,
+    "pixelRatio": 2,
+    "width": 390,
+    "height": 844,
+    "heroAction": "mine",
+    "critterMode": "follow",
+    "arrived": true,
+    "impacts": 5,
+    "azimuth": 0
+  },
+  "touchRotate": {
+    "before": 0,
+    "after": -0.9510578090799601
+  }
+}
