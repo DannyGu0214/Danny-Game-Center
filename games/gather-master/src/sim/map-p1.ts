@@ -59,14 +59,14 @@ export function parseGrid(rows: readonly string[], cellSize = 2): TerrainGrid {
 const at = (x: number, z: number) => ({ x, z });
 const spawn = (id: string, kind: string, x: number, z: number): NodeSpawn => ({ id, kind, cell: at(x, z) });
 
-/** 나무 8 · 바위 6(들판 4, 언덕 2) · 나뭇가지 자리 6 · 갈대 자리 5 */
+/** 나무 8 · 바위 5(들판 3, 언덕 2) · 나뭇가지 자리 5 · 갈대 자리 5. 번호가 빈 자리는 첫 도구 시간을 맞추려고 뺀 곳이에요 */
 export const P1_NODES: readonly NodeSpawn[] = [
   spawn('tree-01', 'tree', 1, 1), spawn('tree-02', 'tree', 3, 2), spawn('tree-03', 'tree', 1, 4),
   spawn('tree-04', 'tree', 4, 5), spawn('tree-05', 'tree', 2, 7), spawn('tree-06', 'tree', 6, 1),
   spawn('tree-07', 'tree', 7, 4), spawn('tree-08', 'tree', 5, 8),
   spawn('rock-01', 'rock', 10, 9), spawn('rock-02', 'rock', 13, 11), spawn('rock-03', 'rock', 9, 13),
-  spawn('rock-04', 'rock', 16, 13), spawn('rock-05', 'rock', 15, 2), spawn('rock-06', 'rock', 18, 4),
-  spawn('branch-01', 'branch-spot', 3, 9), spawn('branch-02', 'branch-spot', 6, 10),
+  spawn('rock-05', 'rock', 15, 2), spawn('rock-06', 'rock', 18, 4),
+  spawn('branch-02', 'branch-spot', 6, 10),
   spawn('branch-03', 'branch-spot', 8, 6), spawn('branch-04', 'branch-spot', 2, 12),
   spawn('branch-05', 'branch-spot', 5, 14), spawn('branch-06', 'branch-spot', 10, 3),
   spawn('reed-01', 'reed-spot', 2, 17), spawn('reed-02', 'reed-spot', 6, 17), spawn('reed-03', 'reed-spot', 10, 17),

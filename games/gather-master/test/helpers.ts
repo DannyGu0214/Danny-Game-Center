@@ -12,7 +12,7 @@ export const NEAR = {
   tree08: { x: 5, z: 9 },
   rock01: { x: 10, z: 10 },
   reed01: { x: 2, z: 16 },
-  branch01: { x: 3, z: 9 },
+  branch02: { x: 6, z: 11 },
   workbench: { x: 9, z: 12 },
   shop: { x: 12, z: 13 },
   box: { x: 7, z: 13 },

@@ -6,7 +6,7 @@ import type {
 } from './types.ts';
 
 /** 휘두르기 1번의 기본 실제 초(도구 속도로 나눠요) */
-export const SWING_SECONDS = 0.8;
+export const SWING_SECONDS = 2.0;
 /** 노드·제작대·상점 칸 중심과 플레이어 사이가 이 거리(m) 안이어야 해요. 옆 칸(2m)은 되고 대각선(2.83m)은 안 돼요 */
 export const REACH_METERS = 2.5;
 /** 한 번에 반영하는 최대 실제 초(탭이 멈췄다 돌아와도 튀지 않게) */
@@ -113,8 +113,8 @@ export const ITEMS: readonly ItemDef[] = [
 export const NODE_KINDS: readonly NodeKindDef[] = [
   { id: 'branch-spot', yields: 'branch', hits: 1, respawn: 120, placement: 'zone-random' },
   { id: 'reed-spot', yields: 'reed', hits: 1, respawn: 180, placement: 'zone-random' },
-  { id: 'tree', yields: 'log', hits: 3, respawn: 240, placement: 'fixed' },
-  { id: 'rock', yields: 'stone', hits: 3, respawn: 360, placement: 'fixed' },
+  { id: 'tree', yields: 'log', hits: 3, respawn: 480, placement: 'fixed' },
+  { id: 'rock', yields: 'stone', hits: 2, respawn: 360, placement: 'fixed' },
   { id: 'berry-bush', yields: 'berry', hits: 3, respawn: 360, placement: 'fixed' },
   { id: 'shell-spot', yields: 'shell', hits: 1, respawn: 'morning', placement: 'zone-random' },
   { id: 'mushroom-spot', yields: 'mushroom', hits: 1, respawn: 'morning', placement: 'zone-random' },

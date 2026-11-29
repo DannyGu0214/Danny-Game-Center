@@ -56,7 +56,7 @@ test('잠자기는 하던 일을 멈추고, 지난 노드를 되살려요', () =
   applyIntent(state, world, { kind: 'gather', nodeId: 'tree-08' });
   const events = applyIntent(state, world, { kind: 'sleep' });
   assert.equal(state.player.activity.kind, 'idle');
-  assert.equal(node(state, 'rock-01').hitsLeft, 3);
+  assert.equal(node(state, 'rock-01').hitsLeft, 2);
   assert.ok(ofKind(events, 'nodeRespawned').some((e) => e.nodeId === 'rock-01'));
 });
 
