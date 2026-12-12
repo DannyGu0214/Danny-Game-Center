@@ -1358,13 +1358,16 @@ const ROLE_LOOK = {
   medic: { body: '#d9dde2', legs: '#4a5560', hat: 'cap', hatCol: '#eef0f2', gear: 'cross', weaponId: 'pistol' },
   engineer: { body: '#b9b83c', legs: '#3a4048', hat: 'hardhat', hatCol: '#f2c230', gear: 'hivis', weaponId: 'nailgun' },
 };
-// 플레이어 생존자 4명: 주황 겉옷은 같아 늘 눈에 띄고, 머리 모양·색, 체격, 수염·안경으로 구분한다
+// 플레이어 생존자 4명: 나이·성별에 맞는 상의(top)·하의(pants)·신발, 머리 모양·색, 체격, 수염·안경으로 구분한다.
+// body = 상의 색, legs = 하의 색, len = 상의가 허리 아래로 더 내려오는 길이, cuff = 소매 끝 색
 const HERO_LOOK = {
-  youngM: { hairStyle: 'spiky' }, // 젊은 남자: 짧고 삐친 갈색 머리
-  oldM: { hair: '#9a958c', w: 15, hairStyle: 'receding', beard: '#8f8a80', body: '#c9772a' }, // 중년 남자: 벗어진 회색 머리, 짧은 수염, 다부진 몸
-  youngF: { hair: '#4a2e20', w: 12.5, hairStyle: 'long', body: '#e0912e' }, // 젊은 여자: 어깨까지 오는 긴 머리, 옆으로 넘긴 앞머리
-  oldF: { hair: '#8a7f74', w: 13.5, hairStyle: 'curly', glasses: true, body: '#d68a3a' }, // 중년 여자: 희끗한 파마머리, 안경
+  youngM: { hairStyle: 'spiky', top: 'hoodie', body: '#b4492c', len: 0.6, pants: 'cargo', legs: '#7a7250' }, // 젊은 남자: 짧고 삐친 갈색 머리, 붉은 후드티, 카키 카고바지
+  oldM: { hair: '#9a958c', w: 15, hairStyle: 'receding', beard: '#8f8a80', top: 'work', body: '#bb8a42', len: 1, pants: 'work', legs: '#4a5464', boots: '#5a3e26' }, // 중년 남자: 벗어진 회색 머리, 짧은 수염, 다부진 몸, 황토색 캔버스 작업 재킷(코듀로이 깃), 무릎을 덧댄 작업복 바지, 갈색 작업화
+  youngF: { hair: '#4a2e20', w: 12.5, hairStyle: 'long', top: 'bomber', body: '#6f7f48', cuff: '#353b28', pants: 'jeans', legs: '#4c6c98', boots: '#e4e0d8' }, // 젊은 여자: 어깨까지 오는 긴 머리, 옆으로 넘긴 앞머리, 가는 몸, 올리브 봄버 재킷(주황 안감·흰 티), 청바지, 흰 운동화
+  oldF: { hair: '#8a7f74', w: 13.5, hairStyle: 'curly', glasses: true, top: 'cardigan', body: '#985266', len: 2.6, pants: 'monpe', legs: '#4a4674', boots: '#4a3a30' }, // 중년 여자: 희끗한 파마머리, 안경, 엉덩이를 덮는 자주 카디건(블라우스), 꽃무늬 일바지
 };
+// 컷씬(cutscene.js)의 대장도 같은 옷 색으로 그린다
+export const heroColors = (id) => { const h = HERO_LOOK[id] ?? HERO_LOOK.youngM; return { top: h.body, pants: h.legs }; };
 const SKINS = ['#e3c4a0', '#d2a67e', '#b9875e', '#8d5f3e'], HAIRS = ['#2a221c', '#4a3626', '#6a4a2c', '#1e1e22', '#8a6a44'];
 
 export const charScale = (kind) => CHAR[kind]?.scale ?? 1;
@@ -1455,11 +1458,36 @@ export function drawCharacter(pen, x, y, o) {
     return { side, k: side * py, hip, foot, knee: ikJoint(hip, foot, seg, seg, [dx + px * side * 0.35, dy + py * side * 0.35]) };
   }).sort((a, b) => a.k - b.k);
   const bootCol = L.boots ?? shade(L.legs, 0.7);
+  const top = player ? L.top : null, pants = player ? L.pants : null; // 플레이어 생존자의 옷 모양
+  const legW = pants === 'monpe' ? [5.6, 5.2] : pants === 'jeans' ? [4, 3.5] : pants === 'cargo' ? [4.7, 4] : [4.4, 3.8]; // 일바지는 통이 넓고 청바지는 붙는다
+  const at = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
   for (const g of legs) {
-    limb(ctx, [g.hip, g.knee, g.foot], [4.4 * sc, 3.8 * sc], C(L.legs), 1.4 * sc);
+    limb(ctx, [g.hip, g.knee, g.foot], [legW[0] * sc, legW[1] * sc], C(L.legs), 1.4 * sc);
     if (human) {
       // 정강이 안쪽 그늘과 밑창 있는 부츠
       stroke(ctx, [g.knee[0] + 0.8 * sc, g.knee[1] + 0.6 * sc], [g.foot[0] + 0.8 * sc, g.foot[1] - 2 * sc], C(shade(L.legs, 0.72)), 1 * sc);
+      if (pants && !o.hit) {
+        const ox = px * g.side, oy = py * g.side; // 다리 바깥쪽
+        if (pants === 'cargo') { // 허벅지 바깥의 덮개 달린 건빵 주머니
+          const [qx, qy] = at(g.hip, g.knee, 0.62);
+          rrect(ctx, qx + ox * 1.1 * sc - 1.5 * sc, qy - 1.5 * sc, 3 * sc, 3.2 * sc, 0.6 * sc); ctx.fillStyle = shade(L.legs, 0.8); ctx.fill();
+          stroke(ctx, [qx + ox * 1.1 * sc - 1.5 * sc, qy - 1 * sc], [qx + ox * 1.1 * sc + 1.5 * sc, qy - 1 * sc], shade(L.legs, 1.22), 0.9 * sc);
+        } else if (pants === 'work' && !back) { // 무릎 보호대
+          rrect(ctx, g.knee[0] - 1.9 * sc, g.knee[1] - 1.7 * sc, 3.8 * sc, 3.4 * sc, 1.1 * sc); ctx.fillStyle = '#2b2f36'; ctx.fill();
+          stroke(ctx, [g.knee[0] - 1.2 * sc, g.knee[1] - 1.1 * sc], [g.knee[0] + 1 * sc, g.knee[1] - 1.1 * sc], '#5a616c', 0.6 * sc);
+        } else if (pants === 'jeans') { // 바깥 솔기, 바랜 무릎, 걷어 올린 밑단
+          limb(ctx, [[g.hip[0] + ox * 1.5 * sc, g.hip[1]], [g.knee[0] + ox * 1.4 * sc, g.knee[1]], [g.foot[0] + ox * 1.2 * sc, g.foot[1] - 2.4 * sc]], [0.5 * sc, 0.5 * sc], shade(L.legs, 1.3), 0);
+          dot(ctx, g.knee[0] - 0.3 * sc, g.knee[1], 1.2 * sc, shade(L.legs, 1.16));
+          stroke(ctx, at(g.knee, g.foot, 0.74), at(g.knee, g.foot, 0.84), shade(L.legs, 1.34), 3.8 * sc);
+        } else if (pants === 'monpe') { // 꽃무늬 + 발목 고무줄
+          const F = ['#ee9fb0', '#f4ead0', '#ee9fb0', '#b2d394'];
+          [[g.hip, g.knee, 0.45, -0.9], [g.hip, g.knee, 0.9, 0.8], [g.knee, g.foot, 0.22, -0.7], [g.knee, g.foot, 0.52, 0.8]].forEach(([a, b, k, s], i) => {
+            const [fx, fy] = at(a, b, k), c = F[(i + (g.side > 0 ? 1 : 0)) % F.length];
+            dot(ctx, fx + ox * s * 1.2 * sc, fy, 1 * sc, c); dot(ctx, fx + ox * s * 1.2 * sc, fy, 0.4 * sc, shade(c, 0.7)); // 꽃잎 + 꽃술
+          });
+          stroke(ctx, at(g.knee, g.foot, 0.8), at(g.knee, g.foot, 0.9), shade(L.legs, 0.68), 4.4 * sc);
+        }
+      }
       const fx = g.foot[0] + dx * 1.2 * sc, fy = g.foot[1];
       ctx.fillStyle = C('#121416'); ctx.beginPath(); ctx.ellipse(fx, fy + 0.7 * sc, 2.9 * sc, 1.7 * sc, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = C(bootCol); ctx.beginPath(); ctx.ellipse(fx, fy - 0.2 * sc, 2.6 * sc, 1.9 * sc, 0, 0, Math.PI * 2); ctx.fill();
@@ -1518,8 +1546,7 @@ export function drawCharacter(pen, x, y, o) {
       }
     }
     if (human) {
-      const at = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-      if (!bare && o.kind !== 'survivor') stroke(ctx, at(el, h, 0.6), at(el, h, 0.78), C(shade(body, 0.72)), 3.4 * sc); // 소매 끝
+      if (!bare && o.kind !== 'survivor') stroke(ctx, at(el, h, 0.6), at(el, h, 0.78), C(L.cuff ?? shade(body, 0.72)), 3.4 * sc); // 소매 끝
       if (L.gear === 'cross') stroke(ctx, at(s0, el, 0.45), at(s0, el, 0.7), C('#d23c34'), 3 * sc); // 적십자 완장(가는 띠)
     }
     dot(ctx, h[0], h[1], 1.7 * sc, C(player ? '#3a332c' : skin)); // 플레이어는 장갑
@@ -1537,7 +1564,7 @@ export function drawCharacter(pen, x, y, o) {
   if (back) { drawArm(arms[0].side); drawArm(arms[1].side); }
   else { if (!back) bag(); drawArm(arms[0].side); }
   // 몸통: 왼쪽이 밝고 오른쪽이 어둡다
-  const w = (L.w) * sc, th = 13 * sc * (1 + 0.03 * breath), bx = tx - w / 2, by = topY - (th - 13 * sc), cx = tx; // 숨쉬기: 몸통이 살짝 부풀었다 줄어든다
+  const w = (L.w) * sc, th0 = 13 * sc * (1 + 0.03 * breath), th = th0 + (top ? (L.len ?? 0) * sc : 0), bx = tx - w / 2, by = topY - (th0 - 13 * sc), cx = tx; // 숨쉬기: 몸통이 살짝 부풀었다 줄어든다. 긴 상의는 아래로 더 내려온다
   const g = ctx.createLinearGradient(bx, 0, bx + w, 0);
   g.addColorStop(0, C(shade(body, 1.12))); g.addColorStop(0.55, C(body)); g.addColorStop(1, C(shade(body, 0.7)));
   rrect(ctx, bx, by, w, th, 4 * sc); ctx.fillStyle = g; ctx.fill();
@@ -1563,23 +1590,54 @@ export function drawCharacter(pen, x, y, o) {
   }
   if (human && !o.hit) {
     ctx.save(); rrect(ctx, bx, by, w, th, 4 * sc); ctx.clip();
-    ctx.fillStyle = shade(body, 0.78); ctx.fillRect(bx, by + th - 2.2 * sc, w, 2.2 * sc); // 밑단
+    ctx.fillStyle = top === 'bomber' ? L.cuff : shade(body, 0.78); ctx.fillRect(bx, by + th - (top === 'bomber' ? 2.6 : 2.2) * sc, w, 3 * sc); // 밑단(봄버는 시보리)
     // 직업별 장비
     if (L.gear === 'hivis') for (const t of [0.34, 0.66]) { ctx.fillStyle = '#e8ecef'; ctx.fillRect(bx, by + th * t, w, 1.3 * sc); }
     if (L.gear === 'bare') { ctx.fillStyle = shade(body, 0.6); ctx.fillRect(cx - 0.5 * sc, by, 1 * sc, th); } // 조끼 앞섶
+    // 플레이어 생존자 상의(앞모습 무늬는 몸통 안에서만)
+    if (top === 'hoodie' && !back) { // 캥거루 주머니
+      rrect(ctx, cx - w * 0.3, by + th * 0.54, w * 0.6, th * 0.28, 1.4 * sc); ctx.fillStyle = shade(body, 0.88); ctx.fill();
+      ctx.strokeStyle = shade(body, 0.6); ctx.lineWidth = 0.6 * sc; ctx.stroke();
+    }
+    if (top === 'work') {
+      if (!back) { // 단추 여밈 + 덮개 달린 가슴 주머니
+        stroke(ctx, [cx, by + 3 * sc], [cx, by + th], shade(body, 0.6), 0.7 * sc);
+        for (const k of [0.42, 0.62, 0.82]) dot(ctx, cx + 0.9 * sc, by + th * k, 0.5 * sc, '#3a2818');
+        for (const s of [-1, 1]) {
+          const qx = cx + s * w * 0.2 - 1.6 * sc, qy = by + 4.4 * sc;
+          ctx.strokeStyle = shade(body, 0.62); ctx.lineWidth = 0.6 * sc; ctx.strokeRect(qx, qy, 3.2 * sc, 3 * sc);
+          ctx.fillStyle = shade(body, 0.8); ctx.fillRect(qx, qy, 3.2 * sc, 1.1 * sc);
+        }
+      } else stroke(ctx, [bx, by + 4.6 * sc], [bx + w, by + 4.6 * sc], shade(body, 0.7), 0.6 * sc); // 등판 솔기
+    }
+    if (top === 'bomber' && !back) { // 열어 둔 앞섶: 흰 티 + 주황 안감
+      ctx.fillStyle = '#e6e2d8'; ctx.fillRect(cx - 1.5 * sc, by, 3 * sc, th);
+      for (const s of [-1, 1]) stroke(ctx, [cx + s * 1.8 * sc, by + 1 * sc], [cx + s * 1.8 * sc, by + th], '#e2782c', 1 * sc);
+    }
+    if (top === 'cardigan' && !back) { // 블라우스가 보이는 V + 앞단 + 단추
+      ctx.fillStyle = '#efe6d2'; ctx.beginPath(); ctx.moveTo(cx - 3.2 * sc, by); ctx.lineTo(cx + 3.2 * sc, by); ctx.lineTo(cx, by + 5.8 * sc); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = shade(body, 1.2); ctx.lineWidth = 1 * sc;
+      for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx + s * 3.2 * sc, by); ctx.lineTo(cx + s * 0.4 * sc, by + 5.8 * sc); ctx.lineTo(cx + s * 0.4 * sc, by + th); ctx.stroke(); }
+      for (const k of [0.5, 0.66, 0.82]) dot(ctx, cx - 0.4 * sc, by + th * k, 0.6 * sc, '#efdfbc');
+    }
     ctx.restore();
-    // 벨트·버클
-    stroke(ctx, [bx + 0.6 * sc, by + th - 2.6 * sc], [bx + w - 0.6 * sc, by + th - 2.6 * sc], '#2a2420', 1.5 * sc);
-    if (!back) { ctx.fillStyle = '#c9a83a'; ctx.fillRect(cx - 1.1 * sc, by + th - 3.4 * sc, 2.2 * sc, 1.6 * sc); }
-    if (!back) { // 옷깃(V)
-      stroke(ctx, [cx - 2.6 * sc, by + 0.6 * sc], [cx, by + 3.2 * sc], shade(body, 0.62), 1 * sc);
-      stroke(ctx, [cx + 2.6 * sc, by + 0.6 * sc], [cx, by + 3.2 * sc], shade(body, 0.62), 1 * sc);
+    if (!top) { // 벨트·버클·옷깃(V)
+      stroke(ctx, [bx + 0.6 * sc, by + th - 2.6 * sc], [bx + w - 0.6 * sc, by + th - 2.6 * sc], '#2a2420', 1.5 * sc);
+      if (!back) { ctx.fillStyle = '#c9a83a'; ctx.fillRect(cx - 1.1 * sc, by + th - 3.4 * sc, 2.2 * sc, 1.6 * sc); }
+      if (!back) {
+        stroke(ctx, [cx - 2.6 * sc, by + 0.6 * sc], [cx, by + 3.2 * sc], shade(body, 0.62), 1 * sc);
+        stroke(ctx, [cx + 2.6 * sc, by + 0.6 * sc], [cx, by + 3.2 * sc], shade(body, 0.62), 1 * sc);
+      }
     }
-    if (player && !back) {
-      stroke(ctx, [cx, by + 3 * sc], [cx, by + th - 3 * sc], 'rgba(0,0,0,0.3)', 0.8 * sc); // 지퍼
-      for (const s of [-1, 1]) { ctx.strokeStyle = shade(body, 0.66); ctx.lineWidth = 0.7 * sc; ctx.strokeRect(cx + s * 3.4 * sc - 1.6 * sc, by + 4.2 * sc, 3.2 * sc, 2.6 * sc); } // 가슴 주머니
-      for (const s of [-1, 1]) stroke(ctx, [cx + s * w * 0.3, by + 0.4 * sc], [cx + s * w * 0.27, by + th - 3 * sc], '#3e3226', 1.3 * sc); // 배낭 어깨끈
+    if (top === 'hoodie' && !back) for (const s of [-1, 1]) { stroke(ctx, [cx + s * 1.3 * sc, by + 0.4 * sc], [cx + s * 1.5 * sc, by + 4.4 * sc], '#ece4d2', 0.7 * sc); dot(ctx, cx + s * 1.5 * sc, by + 4.7 * sc, 0.6 * sc, '#ece4d2'); } // 후드 끈
+    if (top === 'work') { // 짙은 코듀로이 깃
+      ctx.fillStyle = '#4c3522';
+      if (back) { rrect(ctx, cx - w * 0.36, by - 0.6 * sc, w * 0.72, 2.6 * sc, 1 * sc); ctx.fill(); }
+      else for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx + s * 0.4 * sc, by + 3.6 * sc); ctx.lineTo(cx + s * w * 0.4, by - 0.5 * sc); ctx.lineTo(cx + s * w * 0.36, by + 3.2 * sc); ctx.closePath(); ctx.fill(); }
     }
+    if (top === 'bomber') { rrect(ctx, cx - 3.4 * sc, by - 0.8 * sc, 6.8 * sc, 2.2 * sc, 1 * sc); ctx.fillStyle = L.cuff; ctx.fill(); } // 시보리 깃
+    if (top === 'cardigan' && !back) for (const s of [-1, 1]) { ctx.fillStyle = '#faf6ec'; ctx.beginPath(); ctx.moveTo(cx + s * 0.3 * sc, by + 0.2 * sc); ctx.lineTo(cx + s * 3.2 * sc, by - 0.2 * sc); ctx.lineTo(cx + s * 1.6 * sc, by + 2.6 * sc); ctx.closePath(); ctx.fill(); } // 블라우스 깃
+    if (player && !back) for (const s of [-1, 1]) stroke(ctx, [cx + s * w * 0.3, by + 0.4 * sc], [cx + s * w * 0.27, by + th0 - 3 * sc], '#3e3226', 1.3 * sc); // 배낭 어깨끈
     if (L.gear === 'rig' && !back) for (const i of [-1, 0, 1]) { rrect(ctx, cx + i * 3.2 * sc - 1.3 * sc, by + th * 0.42, 2.6 * sc, 3 * sc, 0.6 * sc); ctx.fillStyle = shade(body, 0.7); ctx.fill(); } // 탄입대
     if (L.gear === 'bandolier') { stroke(ctx, [bx + 1.5 * sc, by + 1 * sc], [bx + w - 1.5 * sc, by + th - 3 * sc], '#5a4029', 1.6 * sc); for (const t of [0.3, 0.5, 0.7]) dot(ctx, bx + 1.5 * sc + (w - 3 * sc) * t, by + 1 * sc + (th - 4 * sc) * t, 0.8 * sc, '#c9a83a'); } // 탄띠
     if (L.gear === 'cross') { // 가슴(뒤에서는 등)의 적십자 + 옆구리 구급 가방
@@ -1600,6 +1658,12 @@ export function drawCharacter(pen, x, y, o) {
   const hr = (L.head ?? 5.8) * sc, hx = tx + dx * (zombie ? L.hunch * 0.5 * sc : 0) + (mv ? dx * Math.sin(ph * 2) * 0.35 * sc : 0) + px * look * 0.6 * sc;
   const hy = topY - 5.5 * sc + (zombie ? 1 * sc : 0) + (R ? bob - R.hb.x : 0); // 머리는 몸 오르내림을 살짝 늦게 따라온다
   const hat = L.hat;
+  if (top === 'hoodie') { // 목 뒤로 내린 후드(앞에서는 목둘레, 뒤에서는 등 위에 얹힌다)
+    const kx = hx - dx * hr * 0.3, ky = hy + hr * (back ? 1 : 0.9), rx = hr * 1.02, ry = hr * 0.6;
+    ctx.fillStyle = OL; ctx.beginPath(); ctx.ellipse(kx, ky, rx + 0.7 * sc, ry + 0.7 * sc, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = C(shade(body, 0.9)); ctx.beginPath(); ctx.ellipse(kx, ky, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    if (back && !o.hit) stroke(ctx, [kx - rx * 0.55, ky + ry * 0.1], [kx + rx * 0.55, ky + ry * 0.1], shade(body, 0.65), 0.6 * sc); // 후드 주름
+  }
   if (hat === 'hood') dot(ctx, hx - dx * 0.8 * sc, hy - 0.6 * sc, hr * 1.3, C(shade(L.hatCol, 0.85))); // 후드 뒤판
   if (L.hairStyle === 'long' && !back) { rrect(ctx, hx - hr * 1.08, hy - hr * 0.7, hr * 2.16, hr * 2.05, hr * 0.85); ctx.fillStyle = C(hairCol); ctx.fill(); } // 얼굴 뒤로 내려오는 긴 머리
   if (human && hat !== 'hood' && !back) for (const s of [-1, 1]) dot(ctx, hx + px * s * hr * 0.92, hy + 0.6 * sc, 1.3 * sc, C(shade(skin, 0.88))); // 귀

@@ -3,6 +3,7 @@
 // 흐름: 2~4 불타는 도시 앞의 작은 울타리 → 5~7 담장이 넓어지고 집·밭·아이들·먼 마을 불빛이 늘어남 → 8~9 여명 → 10 해가 뜬다.
 // 움직이지 않는 풍경은 레벨·화면 크기마다 한 번 그려 두고, 매 프레임 빛·불·연기·사람·아이·동물·풍차만 덧그린다.
 import { Px, P, C, lerpC, unpack, pack, dith, hash, text, textW, makeIso, isoBox, SURV, ZOMB, mapZ } from './title.js';
+import { heroColors } from './art.js';
 
 export const CUT_FIRST = 2, CUT_FINAL = 10;
 
@@ -102,7 +103,7 @@ const SKY = {
 };
 const skyOf = (lv) => (lv <= 3 ? 'burn' : lv === 4 ? 'ember' : lv <= 7 ? 'night' : lv === 8 ? 'predawn' : lv === 9 ? 'dawn' : 'sunrise');
 
-// 마을 사람 겉옷·머리·피부(주황 겉옷은 대장)
+// 마을 사람 겉옷·머리·피부(대장은 고른 생존자의 상의·하의 색)
 const JACKETS = ['#3e6e9a', '#6a8a3e', '#9a3e4e', '#7a6aa0', '#b8a060', '#4e8a7a', '#a0603a', '#5a5a6a'];
 const HAIRS = ['#3a2a1e', '#1a1410', '#6a4a2a', '#8a8a8a', '#a87a3a', '#2a1a14'];
 const SKINS = ['#e0c29f', '#c8a07a', '#a87a5a', '#f0d2b0'];
@@ -117,7 +118,7 @@ const DOG = [['d....d.', '.dddddD', '.ddddd.', '.d...d.'], ['.d...d.', '.dddddD'
 const HEN = [['.c.', 'wwb', 'www', '.y.'], ['...', '.wc', 'wwwb', '.y.']];
 
 // ---------- 정적 풍경(레벨·화면 크기마다 한 번) ----------
-function build(w, h, lv) {
+function build(w, h, lv, hero) {
   const px = new Px(w, h);
   const day = lv >= 10 ? 0.85 : lv === 9 ? 0.1 : lv === 8 ? 0.05 : 0, warm = lv >= 10;
   const Q = {};
@@ -548,11 +549,11 @@ function build(w, h, lv) {
   }
   items.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
 
-  // 사람들: 레벨마다 늘어난다(대장은 주황 겉옷)
+  // 사람들: 레벨마다 늘어난다(대장은 고른 생존자 옷)
   const fire = I(FIRE[0], FIRE[1]);
   const ring = [[8, -12], [11, -4], [-6, -15], [2, -17], [14, 4], [-6, 6]]; // 왼쪽(밭)은 비워 둔다
   const adults = [3, 3, 5, 6, 8, 9, 11, 12, 15, 18][lv - 1] ?? 3;
-  folk.push({ x: fire[0] - 15, y: fire[1] + 11, kind: lv >= 10 ? 'cheer' : 'adult', map: person(-1), lead: true }); // 대장(주황 겉옷)은 모닥불 앞
+  folk.push({ x: fire[0] - 15, y: fire[1] + 11, kind: lv >= 10 ? 'cheer' : 'adult', map: person(-1), lead: true }); // 대장(고른 생존자)은 모닥불 앞
   for (let k = 0; k < Math.min(adults - 1, ring.length); k++) folk.push({ x: fire[0] + ring[k][0], y: fire[1] + ring[k][1], kind: lv >= 10 ? 'cheer' : 'adult', map: person(k), flip: ring[k][0] > 0 });
   const spots = [ // 일하는 사람들: 정문 보초, 밭, 빨래, 장터, 배움터 앞
     [I(G1 + 0.3, R + 0.7), 3, 0], [fields[0] && I(fields[0][0] + 0.8, (fields[0][1] + fields[0][3]) / 2), 4, 4], [fields[0] && I(fields[0][2] - 0.6, fields[0][1] + 0.6), 6, 5],
@@ -591,7 +592,7 @@ function build(w, h, lv) {
     Q,
   };
   function person(k) {
-    if (k < 0) return gradeMap({ h: P.hair, s: P.skin, j: P.jacket, J: P.jacketD, p: P.pants, k: P.ink }, day, warm);
+    if (k < 0) { const o = heroColors(hero), j = C(o.top); return gradeMap({ h: P.hair, s: P.skin, j, J: lerpC(j, P.ink, 0.3), p: C(o.pants), k: P.ink }, day, warm); }
     const j = C(JACKETS[((k % JACKETS.length) + JACKETS.length) % JACKETS.length]);
     return gradeMap({ h: C(HAIRS[(k * 5 + 1) % HAIRS.length]), s: C(SKINS[(k * 3) % SKINS.length]), j, J: lerpC(j, P.ink, 0.3), p: k % 3 ? P.pants : C('#3a3026'), k: P.ink }, day, warm);
   }
@@ -750,7 +751,7 @@ function drawEnding(px, S, t) {
 
 // ---------- 화면 ----------
 // 캔버스 하나에 그린다. stop()으로 멈춘다. 처음 0.6초는 디더링으로 나타난다.
-export function runCutscene(canvas, lv) {
+export function runCutscene(canvas, lv, hero) {
   const ctx = canvas.getContext('2d');
   let low = null, lowCtx = null, scene = null, frame = null, cell = 4, raf = 0;
   const t0 = performance.now(), REVEAL = 0.6;
@@ -765,7 +766,7 @@ export function runCutscene(canvas, lv) {
     cell = Math.max(2, Math.round(Math.min(canvas.width / across, canvas.height / (across * 1.75))));
     const w = Math.ceil(canvas.width / cell), h = Math.ceil(canvas.height / cell);
     low = document.createElement('canvas'); low.width = w; low.height = h; lowCtx = low.getContext('2d');
-    scene = build(w, h, lv);
+    scene = build(w, h, lv, hero);
     frame = new Px(w, h);
   }
   function loop(now) {

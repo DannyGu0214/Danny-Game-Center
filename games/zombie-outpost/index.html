@@ -2677,7 +2677,7 @@ function openCutscene(lv) {
   document.querySelector('.cut-box').classList.remove('end');
   box.classList.toggle('ending', ending);
   box.hidden = false;
-  cut = { lv, ending, lines, i: -1, n: 0, typing: false, timer: 0, done: false, run: runCutscene($('#cutCanvas'), lv) };
+  cut = { lv, ending, lines, i: -1, n: 0, typing: false, timer: 0, done: false, run: runCutscene($('#cutCanvas'), lv, S.hero?.id) };
   sfx.play(ending ? 'win' : 'levelup');
   cutLine(0);
 }
