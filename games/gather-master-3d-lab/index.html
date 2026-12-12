@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>줍줍 마스터 3D 실험실</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { --ink: #3a2e2b; --card: rgb(255 255 255 / 82%); --on: #ff9f8c; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #c9ecff; font: 15px/1.4 system-ui, -apple-system, sans-serif; color: var(--ink); }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #top { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; pointer-events: none; }
+    #top > * { flex: 0 1 auto; }
+    #top h1 { margin: 0; font-size: 16px; background: var(--card); padding: 6px 10px; border-radius: 12px; }
+    #stats { font: 12px/1.3 ui-monospace, monospace; background: var(--card); padding: 6px 10px; border-radius: 12px; }
+    #controls { position: fixed; left: 0; right: 0; bottom: max(10px, env(safe-area-inset-bottom)); display: grid; gap: 8px; justify-items: center; padding: 0 12px; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; background: var(--card); padding: 6px; border-radius: 16px; }
+    .row span { align-self: center; font-size: 13px; padding: 0 4px; }
+    button { min-width: 64px; min-height: 44px; border: 0; border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 15%); }
+    button[aria-pressed="true"] { background: var(--on); color: #fff; }
+    #hint { font-size: 12px; background: var(--card); padding: 4px 8px; border-radius: 10px; }
+    #notice { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; color: #fff; font-size: 16px; text-align: center; background: rgb(16 24 32 / 85%); }
+    #notice[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div id="top"><h1>3D 실험실</h1><div id="stats">측정 중…</div><div id="hint">끌어서 돌리기 · 두 손가락으로 확대</div></div>
+  <div id="controls">
+    <div class="row" aria-label="주인공 동작">
+      <span>주인공</span>
+      <button data-hero="idle">대기</button>
+      <button data-hero="walk">걷기</button>
+      <button data-hero="chop">채집</button>
+      <button data-hero="mine">채광</button>
+    </div>
+    <div class="row" aria-label="몽실 동작">
+      <span>몽실</span>
+      <button data-critter="idle">대기</button>
+      <button data-critter="follow">따라오기</button>
+    </div>
+  </div>
+  <div id="notice" role="status" hidden></div>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>
